@@ -1,1 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Morse Code – free</title>
+<meta name="description" content="Learn Morse code for free: chart, translator with sound, and practice.">
+<style>
+:root{
+  --bg:#e7efed; --panel:#f6faf9; --ink:#12303a; --muted:#4d6a72; --line:#b9ccc8;
+  --lamp:#c4800f; --lamp-glow:#f2b84b; --good:#1d7a4d; --bad:#b3372b; --focus:#0a5d8f;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1d24; --panel:#152b34; --ink:#e4efed; --muted:#93b0b5; --line:#2a4650;
+    --lamp:#d89a2b; --lamp-glow:#ffd27a; --good:#5cc790; --bad:#ff8a7a; --focus:#7fc4ee; }
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;gap:20px;margin-bottom:22px}
+.lamp{flex:none;width:26px;height:26px;border-radius:50%;background:var(--panel);
+  border:3px solid var(--line);transition:background .04s,box-shadow .04s}
+.lamp.on{background:var(--lamp-glow);border-color:var(--lamp);box-shadow:0 0 16px 3px var(--lamp-glow)}
+h1{font:700 2.2rem/1.1 Georgia,"Iowan Old Style",serif;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted)}
+nav{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:22px}
+nav button{font:inherit;font-weight:600;background:none;color:var(--muted);border:0;
+  padding:10px 16px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--lamp)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+section{display:none}
+section.active{display:block}
+h2{font:700 1.35rem Georgia,serif;margin:0 0 6px}
+.hint{color:var(--muted);margin:0 0 16px}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 18px}
+.controls label{display:flex;align-items:center;gap:8px;color:var(--muted)}
+input[type=range]{accent-color:var(--lamp)}
+.btn{font:inherit;font-weight:600;background:var(--ink);color:var(--bg);border:0;border-radius:8px;
+  padding:9px 16px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+/* morse symbols */
+.pat{display:inline-flex;gap:5px;align-items:center;height:10px}
+.pat i{display:block;height:10px;border-radius:5px;background:currentColor}
+.pat .d{width:10px}.pat .l{width:30px}
+/* chart */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.cell{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font:inherit;color:var(--ink);
+  background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left}
+.cell:hover{border-color:var(--lamp)}
+.cell b{font:700 1.7rem/1 Georgia,serif}
+/* translator */
+textarea{width:100%;min-height:96px;font:inherit;color:var(--ink);background:var(--panel);
+  border:2px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.25rem;letter-spacing:.08em}
+.lbl{display:block;font-weight:600;margin:14px 0 6px}
+/* practice */
+.stage{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:26px 18px;
+  text-align:center;min-height:200px}
+.prompt{display:flex;justify-content:center;align-items:center;min-height:70px;font:700 3.6rem/1 Georgia,serif}
+.prompt .pat{height:16px;gap:9px;color:var(--ink)}
+.prompt .pat i{height:16px;border-radius:8px}
+.prompt .pat .d{width:16px}.prompt .pat .l{width:48px}
+#answer{width:90px;font:700 2rem Georgia,serif;text-align:center;text-transform:uppercase;
+  background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px;margin:14px 0 8px}
+#feedback{min-height:1.8em;font-weight:600}
+#feedback.ok{color:var(--good)}#feedback.no{color:var(--bad)}
+.score{display:flex;justify-content:center;gap:26px;color:var(--muted);margin-top:14px}
+footer{margin-top:40px;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion: reduce){.lamp{transition:none}}
 
+.gwrap{margin-bottom:44px}
+.gadget{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;background:#0b0c10;border-radius:18px;padding:18px;color:#d9dae0}
+@media (max-width:760px){.gadget{grid-template-columns:1fr}}
+#tree{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+.panel{border:2px solid #3a3c45;border-radius:18px;padding:18px;background:#13141a;display:flex;flex-direction:column;gap:12px}
+.panel h3{margin:0;text-align:center;font:600 1rem system-ui,sans-serif;letter-spacing:.04em;color:#a9abb5}
+#disp{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#disp b{font:700 3.2rem/1 Georgia,serif;color:#f4f4f6}
+#disp .pat{color:#f2b84b}
+.ghint{text-align:center;color:#9a9ca6;font-size:.95rem;min-height:1.5em}
+.row2,.row3{display:grid;gap:10px}
+.row2{grid-template-columns:1fr 1fr}.row3{grid-template-columns:1fr 1fr 1fr}
+.gb{font:inherit;font-weight:600;color:#e4e5ea;background:#1d1f27;border:2px solid #353741;border-radius:12px;padding:16px 10px;cursor:pointer}
+.gb.sm{padding:10px 6px;font-size:.9rem}
+.gb:hover{border-color:#f2b84b}.gb:active{background:#2a2c36}
+.gb[hidden]{display:none}
+.mlabel{border-top:1px solid #353741;padding-top:12px;color:#9a9ca6;font-size:.85rem}
+#msg{min-height:76px;font:600 1.6rem/1.3 ui-monospace,Menlo,Consolas,monospace;color:#f4f4f6;word-break:break-all}
+#msg i{color:#f2b84b;font-style:normal;opacity:.75}
+.keys{margin:0;color:#9a9ca6;font-size:.85rem;line-height:1.6}
+#tree .e{stroke:#cfd0d6;stroke-width:3;fill:none}
+#tree .e.lit,#tree .ant.lit .e{stroke:#f2b84b}
+#tree .n{fill:#0b0c10;stroke:#cfd0d6;stroke-width:3;cursor:pointer}
+#tree .n.lit{stroke:#f2b84b;fill:#4a3510}
+#tree .n.cur{fill:#f2b84b;filter:url(#glow)}
+#tree .ant circle{fill:#cfd0d6}#tree .ant.lit circle{fill:#f2b84b}
+#tree .ant{cursor:pointer}
+#tree text{fill:#d9dae0;font:600 22px system-ui,sans-serif;pointer-events:none}
+#tree text.big{font:700 36px system-ui,sans-serif;fill:#9a9ca6;letter-spacing:.03em}
+.lampsvg{fill:#0b0c10;stroke:#8d8f99;stroke-width:5}
+.lampsvg.on{fill:#f2b84b;stroke:#fff3d0}
+.lh{margin:0 0 12px;font-size:1.6rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Learn Morse code</h1>
+      <p>Free, no sign-up. Look, listen, then practice.</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <span class="lamp" aria-hidden="true"></span>
+    <label>Speed <input id="wpm" type="range" min="5" max="30" value="12"> <span id="wpmOut">12</span> words/min</label>
+    <label><input id="sound" type="checkbox" checked> Sound</label>
+  </div>
+
+  <div class="gwrap">
+    <h2>Try the Morse tree</h2>
+    <p class="hint">Start at the antenna. A dot goes toward E, a dash goes toward T. Each press lights one more step on the way to a letter.</p>
+    <div class="gadget">
+      <svg id="tree" viewBox="20 62 585 740" role="img" aria-label="Morse code tree. Click a letter to see its path."></svg>
+      <div class="panel">
+        <h3>MORSE DECODER</h3>
+        <div id="disp" aria-live="polite"></div>
+        <div id="gh" class="ghint" role="status"></div>
+        <div class="row2"><button class="gb" id="bDot">&bull; DOT</button><button class="gb" id="bDash">&mdash; DASH</button></div>
+        <div class="row3"><button class="gb sm" id="bDel">DEL</button><button class="gb sm" id="bClr">CLEAR</button><button class="gb sm" id="bEnt">ENTER</button></div>
+        <div class="mlabel">MESSAGE</div>
+        <div id="msg"></div>
+        <div class="row2"><button class="gb sm" id="bMode">MODE: FREE</button><button class="gb sm" id="bRep" hidden>HEAR AGAIN</button></div>
+        <p class="keys">Keys: . and - enter symbols. A to Z show a letter&rsquo;s path. Enter adds the letter. Space adds a word gap. Backspace undoes. Esc turns the lights off. You can also click a letter or the antenna.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="lh">Learn the letters</h2>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" aria-selected="true" data-tab="chart">Chart</button>
+    <button role="tab" aria-selected="false" data-tab="translate">Translator</button>
+    <button role="tab" aria-selected="false" data-tab="practice">Practice</button>
+  </nav>
+
+  <section id="chart" class="active">
+    <h2>Chart</h2>
+    <p class="hint">A dot is short, a dash is three times longer. Tap any card to hear and see it.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="translate">
+    <h2>Translator</h2>
+    <p class="hint">Type in either box. In Morse, use <b>.</b> for dots, <b>-</b> for dashes, a space between letters and <b>/</b> between words.</p>
+    <label class="lbl" for="txt">Text</label>
+    <textarea id="txt" placeholder="Type here, for example: SOS">SOS</textarea>
+    <label class="lbl" for="mor">Morse</label>
+    <textarea id="mor" class="code" placeholder="... --- ..."></textarea>
+    <p style="margin-top:14px"><button class="btn" id="playTxt">Play</button> <button class="btn alt" id="stopTxt">Stop</button></p>
+  </section>
+
+  <section id="practice">
+    <h2>Practice</h2>
+    <p class="hint">Start with a few characters and add more as they get easy. The order below goes from easiest to hardest.</p>
+    <div class="controls">
+      <label>Mode
+        <select id="mode">
+          <option value="listen">Listen and type the letter</option>
+          <option value="read">See the dots and dashes</option>
+        </select>
+      </label>
+      <label>Characters <input id="level" type="range" min="2" max="36" value="4"> <span id="levelOut">4</span></label>
+    </div>
+    <p class="hint" id="pool"></p>
+    <div class="stage">
+      <div class="prompt" id="prompt" aria-live="polite">Press Start</div>
+      <input id="answer" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Your answer" disabled>
+      <div id="feedback" role="status"></div>
+      <p><button class="btn" id="start">Start</button> <button class="btn alt" id="again" disabled>Hear again</button></p>
+      <div class="score"><span>Correct: <b id="sc">0</b></span><span>Tries: <b id="tr">0</b></span><span>Streak: <b id="st">0</b></span></div>
+    </div>
+  </section>
+
+  <footer>Tip: Morse is learned by sound, not by memorizing the dots. Keep speed up and practice a few minutes each day.</footer>
+</div>
+
+<script>
+const MORSE = {
+ A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',
+ N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+ 0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.',
+ '.':'.-.-.-',',':'--..--','?':'..--..','/':'-..-.','!':'-.-.--','@':'.--.-.','-':'-....-'
+};
+const REVERSE = Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
+const ORDER = 'ETIANMSURWDKGOHVFLPJBXCYZQ0123456789'.split('');
+
+const $ = id => document.getElementById(id);
+const lamps = document.querySelectorAll('.lamp,.lampsvg');
+const lampSet = on => lamps.forEach(l => l.classList.toggle('on', on));
+
+/* ---------- encode / decode ---------- */
+function textToMorse(t){
+  return t.toUpperCase().split(/\s+/).filter(Boolean)
+    .map(w => [...w].map(c => MORSE[c]).filter(Boolean).join(' ')).filter(Boolean).join(' / ');
+}
+function morseToText(m){
+  return m.trim().split(/\s*\/\s*/).map(w =>
+    w.split(/\s+/).filter(Boolean).map(c => REVERSE[c] || '?').join('')).join(' ');
+}
+
+/* ---------- sound + lamp ---------- */
+let ctx = null, runId = 0;
+function unit(){ return 1200 / Number($('wpm').value); }
+function tone(on){
+  lampSet(on);
+  if(!$('sound').checked) return;
+  if(!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if(ctx.state === 'suspended') ctx.resume();
+  if(on){
+    tone.o = ctx.createOscillator(); tone.g = ctx.createGain();
+    tone.o.frequency.value = 620; tone.g.gain.value = 0.18;
+    tone.o.connect(tone.g); tone.g.connect(ctx.destination); tone.o.start();
+  } else if(tone.o){
+    tone.o.stop(); tone.o = null;
+  }
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function stop(){ runId++; if(tone.o){ try{tone.o.stop();}catch(e){} tone.o=null; } lampSet(false); }
+async function play(morse){
+  stop(); const me = runId; const u = unit();
+  for(const ch of morse){
+    if(me !== runId) return;
+    if(ch === '.' || ch === '-'){
+      tone(true); await sleep(ch === '.' ? u : 3*u); tone(false); await sleep(u);
+    } else if(ch === ' '){ await sleep(2*u); }
+    else if(ch === '/'){ await sleep(4*u); }
+  }
+}
+
+/* ---------- pattern drawing ---------- */
+function pattern(code){
+  const p = document.createElement('span'); p.className = 'pat';
+  for(const c of code){ const i = document.createElement('i'); i.className = c === '.' ? 'd' : 'l'; p.appendChild(i); }
+  p.setAttribute('aria-label', code.split('').map(c => c==='.'?'dot':'dash').join(' '));
+  return p;
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  stop();
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('active', s.id === b.dataset.tab));
+}));
+$('wpm').addEventListener('input', () => $('wpmOut').textContent = $('wpm').value);
+
+/* ---------- chart ---------- */
+for(const ch of Object.keys(MORSE)){
+  const b = document.createElement('button'); b.className = 'cell';
+  const big = document.createElement('b'); big.textContent = ch;
+  b.append(big, pattern(MORSE[ch]));
+  b.setAttribute('aria-label', 'Play ' + ch);
+  b.addEventListener('click', () => play(MORSE[ch]));
+  $('grid').appendChild(b);
+}
+
+/* ---------- translator ---------- */
+$('txt').addEventListener('input', () => { $('mor').value = textToMorse($('txt').value); });
+$('mor').addEventListener('input', () => { $('txt').value = morseToText($('mor').value); });
+$('playTxt').addEventListener('click', () => play($('mor').value));
+$('stopTxt').addEventListener('click', stop);
+$('mor').value = textToMorse($('txt').value);
+
+/* ---------- practice ---------- */
+let cur = null, score = 0, tries = 0, streak = 0, locked = true;
+function pool(){ return ORDER.slice(0, Number($('level').value)); }
+function updatePool(){
+  $('levelOut').textContent = $('level').value;
+  $('pool').textContent = 'Practicing: ' + pool().join(' ');
+}
+$('level').addEventListener('input', updatePool); updatePool();
+
+function showCurrent(){
+  const p = $('prompt'); p.textContent = '';
+  if($('mode').value === 'read') p.appendChild(pattern(MORSE[cur])); else p.textContent = '?';
+}
+function nextQuestion(){
+  const list = pool().filter(c => c !== cur);
+  cur = list[Math.floor(Math.random() * list.length)];
+  locked = false; $('feedback').textContent = ''; $('feedback').className = '';
+  $('answer').value = ''; $('answer').disabled = false; $('again').disabled = false;
+  showCurrent(); $('answer').focus();
+  if($('mode').value === 'listen') play(MORSE[cur]);
+}
+function updateScore(){ $('sc').textContent = score; $('tr').textContent = tries; $('st').textContent = streak; }
+$('start').addEventListener('click', () => { $('start').textContent = 'Skip'; nextQuestion(); });
+$('again').addEventListener('click', () => { play(MORSE[cur]); $('answer').focus(); });
+$('mode').addEventListener('change', () => { if(cur){ showCurrent(); if($('mode').value==='listen') play(MORSE[cur]); } });
+$('answer').addEventListener('input', () => {
+  if(locked) return;
+  const guess = $('answer').value.toUpperCase().slice(-1); if(!guess) return;
+  locked = true; tries++; const fb = $('feedback');
+  if(guess === cur){ score++; streak++; fb.className = 'ok'; fb.textContent = 'Correct'; }
+  else { streak = 0; fb.className = 'no'; fb.textContent = 'It was ' + cur + '. Hear it again, then try the next one.'; }
+  $('prompt').textContent = ''; $('prompt').append(document.createTextNode(cur + ' '), pattern(MORSE[cur]));
+  updateScore();
+  setTimeout(nextQuestion, guess === cur ? 700 : 1800);
+});
+
+/* ---------- Morse tree device ---------- */
+// code: [x, y, labelDx, labelDy]
+const NODES = {
+ '-':[260,210,0,-34],'--':[175,210,0,-34],'---':[95,210,0,-34],
+ '.':[365,210,0,-34],'..':[424,210,0,-34],'...':[488,210,0,-34],'....':[548,210,0,-34],
+ '--.':[175,300,34,0],'--.-':[95,300,0,-34],'--..':[175,383,34,0],
+ '..-':[424,300,-36,0],'...-':[488,300,-36,0],'..-.':[424,383,34,0],
+ '-.':[260,465,34,0],'-.-':[175,465,0,-34],'-.--':[95,465,0,-34],'-.-.':[175,547,34,0],
+ '-..':[260,635,34,0],'-..-':[175,635,0,-34],'-...':[260,722,34,0],
+ '.-':[365,465,-36,0],'.-.':[424,465,0,34],'.-..':[488,465,0,34],
+ '.--':[365,635,-36,0],'.--.':[424,635,0,34],'.---':[365,722,-36,0]
+};
+const svg = $('tree');
+(function build(){
+  let h = '<defs><filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+   + '<rect x="24" y="66" width="577" height="732" rx="42" fill="#050608" stroke="#8d8f99" stroke-width="6"/>'
+   + '<rect x="34" y="76" width="557" height="712" rx="34" fill="none" stroke="#3b3d46" stroke-width="3"/>'
+   + '<text class="big" x="80" y="124">MORSE</text><text class="big" x="519" y="124" text-anchor="end">CODE</text>'
+   + '<circle class="lampsvg" cx="562" cy="104" r="17"/>';
+  const codes = Object.keys(NODES);
+  codes.forEach(c => {
+    const [x,y] = NODES[c], par = c.slice(0,-1); let x1, y1;
+    if(par === ''){ x1 = c[0] === '-' ? 300 : 328; y1 = 210; } else { [x1,y1] = NODES[par]; }
+    h += `<line class="e" data-c="${c}" x1="${x1}" y1="${y1}" x2="${x}" y2="${y}"/>`;
+  });
+  h += '<g class="ant" data-c=""><rect x="294" y="180" width="40" height="56" fill="transparent"/>'
+     + '<path class="e" d="M303 190 L314 206 L325 190 M314 206 V228"/><circle cx="314" cy="230" r="3.5"/></g>';
+  codes.forEach(c => {
+    const [x,y,dx,dy] = NODES[c]; let s;
+    if(c.endsWith('.')) s = `<circle class="n" data-c="${c}" cx="${x}" cy="${y}" r="15"/>`;
+    else if(c[0] === '-') s = `<rect class="n" data-c="${c}" x="${x-24}" y="${y-10}" width="48" height="20" rx="6"/>`;
+    else s = `<rect class="n" data-c="${c}" x="${x-10}" y="${y-24}" width="20" height="48" rx="6"/>`;
+    h += s + `<text x="${x+dx}" y="${y+dy}" text-anchor="middle" dominant-baseline="central">${REVERSE[c]}</text>`;
+  });
+  svg.innerHTML = h;
+})();
+
+const MODES = ['FREE','FIND','LISTEN'], DEFAULT_HINT = 'Press . and - , or click the tree.';
+let path = '', msg = '', mode = 0, target = null, qs = 0, qt = 0, busy = false;
+const gh = t => { $('gh').textContent = t; };
+
+function render(){
+  svg.querySelectorAll('[data-c]').forEach(el => {
+    const c = el.dataset.c;
+    el.classList.toggle('lit', c === '' ? path !== '' : path.startsWith(c));
+    el.classList.toggle('cur', c !== '' && c === path && el.classList.contains('n'));
+  });
+  const d = $('disp'); d.textContent = '';
+  const big = document.createElement('b');
+  big.textContent = mode === 1 ? target : mode === 2 ? '?' : (path ? REVERSE[path] : '');
+  if(big.textContent) d.appendChild(big);
+  if(path) d.appendChild(pattern(path));
+  const m = $('msg'); m.textContent = msg;
+  if(mode === 0 && path){ const i = document.createElement('i'); i.textContent = REVERSE[path]; m.appendChild(i); }
+}
+function press(sym){
+  if(busy) return;
+  const next = path + sym;
+  play(sym);
+  if(!NODES[next]){ gh('No letter goes further that way. Press Enter or DEL.'); return; }
+  path = next; gh(mode === 0 ? '' : gh.last || ''); render();
+}
+function nextTarget(){
+  const pool = Object.keys(NODES).map(c => REVERSE[c]).filter(l => l !== target);
+  target = pool[Math.floor(Math.random() * pool.length)];
+  gh.last = mode === 1 ? 'Find this letter on the tree, then press Enter.' : 'Listen, find the letter, then press Enter.';
+  gh(gh.last); render();
+  if(mode === 2) play(MORSE[target]);
+}
+function enter(){
+  if(busy || !path) return;
+  if(mode === 0){ msg += REVERSE[path]; path = ''; gh(''); render(); return; }
+  qt++;
+  if(path === MORSE[target]){
+    qs++; gh('Correct! ' + qs + ' of ' + qt); busy = true; render();
+    setTimeout(() => { busy = false; path = ''; nextTarget(); }, 1000);
+  } else {
+    gh('Not quite. That was ' + REVERSE[path] + '. Try again.'); path = ''; render();
+    if(mode === 2) play(MORSE[target]);
+  }
+}
+function del(){ if(busy) return; if(path) path = path.slice(0,-1); else msg = msg.slice(0,-1); render(); }
+function clearAll(){ if(busy) return; path = ''; msg = ''; gh(mode ? gh.last : ''); render(); }
+function space(){ if(mode !== 0) return; if(path){ msg += REVERSE[path]; path = ''; } msg += ' '; render(); }
+function cycleMode(){
+  mode = (mode + 1) % 3; busy = false; path = ''; qs = qt = 0; target = null;
+  $('bMode').textContent = 'MODE: ' + MODES[mode]; $('bRep').hidden = mode !== 2;
+  if(mode) nextTarget(); else { gh(DEFAULT_HINT); render(); }
+}
+svg.addEventListener('click', e => {
+  const el = e.target.closest('[data-c]'); if(!el || busy) return;
+  path = el.dataset.c; if(path) play(path); else stop();
+  gh(mode ? gh.last : ''); render();
+});
+$('bDot').addEventListener('click', () => press('.'));
+$('bDash').addEventListener('click', () => press('-'));
+$('bDel').addEventListener('click', del);
+$('bClr').addEventListener('click', clearAll);
+$('bEnt').addEventListener('click', enter);
+$('bMode').addEventListener('click', cycleMode);
+$('bRep').addEventListener('click', () => play(MORSE[target]));
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if(t.closest && t.closest('input,textarea,select')) return;
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, onBtn = t.tagName === 'BUTTON';
+  if(k === '.') press('.');
+  else if(k === '-') press('-');
+  else if(k === 'Enter' && !onBtn){ e.preventDefault(); enter(); }
+  else if(k === ' ' && !onBtn){ e.preventDefault(); space(); }
+  else if(k === 'Backspace'){ e.preventDefault(); del(); }
+  else if(k === 'Escape'){ path = ''; stop(); render(); }
+  else if(mode === 0 && /^[a-zA-Z]$/.test(k) && NODES[MORSE[k.toUpperCase()]]){
+    path = MORSE[k.toUpperCase()]; play(path); render();
+  }
+});
+// after a mouse click, let the keyboard shortcuts work again (Enter, Space)
+document.querySelector('.panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(b && e.detail > 0) b.blur();
+});
+gh(DEFAULT_HINT); render();
+</script>
+</body>
+</html>
