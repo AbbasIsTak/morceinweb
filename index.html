@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learn Morse Code – free</title>
+<title>Morse Lab – learn Morse code free</title>
 <meta name="description" content="Learn Morse code for free: chart, translator with sound, and practice.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})()</script>
 <style>
 :root{
   --bg:#e7efed; --panel:#f6faf9; --ink:#12303a; --muted:#4d6a72; --line:#b9ccc8;
@@ -158,26 +159,103 @@ section.active{animation:enter .4s cubic-bezier(.2,.8,.2,1)}
 .fact b{display:block;font:400 1.15rem var(--display)}
 .fact span{color:var(--muted)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:root[data-theme="light"]{--bg:#eef0f6;--panel:#fbfbfe;--ink:#161d2e;--muted:#566075;--line:#c9d0df;--lamp:#c4800f;--lamp-glow:#f2b84b;--good:#1d7a4d;--bad:#b3372b;--focus:#0a5d8f;--dot:#e58a00;--dash:#0e9488;--primary:#5648e8;--pink:#e0446f;--violet:#6b4de6}
+:root[data-theme="dark"]{--bg:#0c0f16;--panel:#151a26;--ink:#e9ecf4;--muted:#9aa5ba;--line:#2a3345;--lamp:#d89a2b;--lamp-glow:#ffd27a;--good:#5cc790;--bad:#ff8a7a;--focus:#7fc4ee;--dot:#ffbe3d;--dash:#3fd6cc;--primary:#7a6bff;--pink:#ff6b94;--violet:#9d86ff}
+body{transition:background .4s,color .4s}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;filter:blur(60px);opacity:.3;
+ background:radial-gradient(40% 35% at 15% 20%,var(--dot),transparent 70%),radial-gradient(35% 35% at 85% 15%,var(--dash),transparent 70%),radial-gradient(40% 40% at 70% 85%,var(--violet),transparent 70%),radial-gradient(30% 30% at 10% 90%,var(--pink),transparent 70%);animation:drift 28s ease-in-out infinite alternate}
+:root[data-theme="dark"] body::before{opacity:.22}
+@keyframes drift{to{transform:translate3d(-3%,4%,0) scale(1.08) rotate(3deg)}}
+.wrap{max-width:1480px;padding:18px 24px 60px}
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:2px solid var(--line)}
+.bar{max-width:1480px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font:400 1.4rem var(--display);color:var(--ink);text-decoration:none;white-space:nowrap}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none;justify-content:flex-end}
+.links button{font:inherit;font-weight:600;font-size:.95rem;background:none;border:0;color:var(--muted);padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.links button:hover{color:var(--ink);background:var(--panel)}
+.links button.hot{background:var(--primary);color:#fff}
+.tbtn{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.15rem;cursor:pointer;transition:transform .4s}
+.tbtn:hover{transform:rotate(30deg)}
+header{justify-content:space-between;flex-wrap:wrap;margin:10px 0 0}
+h1{font-size:clamp(2rem,5vw,3.1rem)}
+.lod{display:flex;align-items:center;gap:16px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 18px}
+.lod small{display:block;color:var(--muted)}
+.lod b{font:400 2.8rem/1 var(--display);color:var(--dot)}
+#lodP .pat{height:12px;gap:7px}#lodP .pat i{height:12px}#lodP .d{width:12px}#lodP .l{width:36px}
+.pat .d,#tapeIn .d{background:var(--dot)}.pat .l,#tapeIn .l{background:var(--dash)}
+.controls{margin:0 0 16px}
+.main{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1280px){.main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}}
+@media (min-width:1280px) and (min-height:760px){.left{position:sticky;top:76px}}
+.gwrap{margin-bottom:0}
+.card{position:relative;overflow:hidden;background:color-mix(in srgb,var(--panel) 90%,transparent);border:2px solid var(--line);border-radius:20px;padding:24px 22px 22px}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--dot),var(--dash),var(--violet),var(--pink))}
+.btn{background:var(--primary);color:#fff}.btn.alt{background:transparent;color:var(--ink)}
+nav button[aria-selected="true"]{color:var(--primary)}
+#ind{background:var(--primary)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.cell .pat{gap:3px}.cell .pat .d{width:7px}.cell .pat .l{width:16px}
+.cell{border-top-width:5px}
+.cell[data-g=v]{border-top-color:var(--dot)}.cell[data-g=c]{border-top-color:var(--dash)}.cell[data-g=n]{border-top-color:var(--violet)}.cell[data-g=p]{border-top-color:var(--pink)}
+#tree rect.n.lit{stroke:#3fd6cc;fill:#0f3d3c}#tree rect.n.cur{fill:#3fd6cc}
+.row2.flex{display:flex}.row2.flex .gb{flex:1}
+#tiles{display:flex;flex-wrap:wrap;gap:10px 8px;margin-top:6px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:46px;padding:8px 9px 10px;background:var(--panel);border:2px solid var(--line);border-bottom:4px solid var(--dot);border-radius:10px;transition:transform .15s,background .15s,border-color .15s}
+.tile b{font:400 1.5rem/1 var(--display)}
+.tile .pat{height:7px;gap:4px}.tile .pat i{height:7px}.tile .d{width:7px}.tile .l{width:20px}
+.tile.on{transform:translateY(-6px) scale(1.08);background:var(--lamp-glow);border-color:var(--lamp);color:#161d2e}
+.tile.on .pat i{background:#161d2e}
+.sep{align-self:stretch;width:3px;margin:0 10px;border-radius:2px;background:var(--line)}
+.keybtn{width:100%;padding:44px 10px;font:400 1.8rem var(--display);color:#fff;background:var(--primary);border:0;border-radius:18px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 8px 0 rgba(0,0,0,.28);transition:transform .06s,box-shadow .06s,background .1s}
+.keybtn.down{transform:translateY(7px);box-shadow:0 1px 0 rgba(0,0,0,.28);background:var(--dot);color:#161d2e}
+.keyout{margin:22px 0 14px;min-height:96px}#keyLive{min-height:24px;margin-bottom:8px}
+#keyText{font:400 2rem/1.3 var(--display);word-break:break-all}
+.story{margin-top:48px;scroll-margin-top:80px}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:26px 18px;padding:0;margin-top:30px}
+.tl::before{display:none}
+.tl li{--k:var(--dot);padding:20px 18px 8px;background:var(--panel);border:2px solid var(--line);border-top:5px solid var(--k);border-radius:14px;transform:translateY(14px)}
+.tl li:nth-child(4n+2){--k:var(--dash)}.tl li:nth-child(4n+3){--k:var(--violet)}.tl li:nth-child(4n){--k:var(--pink)}
+.tl li::before{left:16px;top:-16px}
+.tl li.in{transform:none}
+#device,#learn{scroll-margin-top:80px}
+.fact{border-left-color:var(--primary)}
 </style>
 </head>
 <body>
+<div class="topbar"><div class="bar">
+  <a class="brand" href="#" aria-label="Morse Lab, back to top"><span class="lamp" aria-hidden="true"></span>Morse Lab</a>
+  <div class="links">
+    <button data-go="device">Morse tree</button>
+    <button data-go="chart">Chart</button>
+    <button data-go="translate" class="hot">Translator</button>
+    <button data-go="practice">Practice</button>
+    <button data-go="key">Key</button>
+    <button data-go="story">History</button>
+  </div>
+  <button id="theme" class="tbtn" aria-label="Switch between dark and light mode"></button>
+</div></div>
 <div class="wrap">
   <header>
     <div>
       <h1 class="hl" id="ttl">Learn Morse code</h1>
       <p>Free, no sign-up. Look, listen, then practice.</p>
     </div>
+    <div class="lod"><div><small>Letter of the day</small><b id="lodL"></b></div><span id="lodP"></span><button class="btn alt" id="lodPlay">Play</button></div>
   </header>
 
   <div class="tape" aria-hidden="true"><div id="tapeIn"></div></div>
 
   <div class="controls">
-    <span class="lamp" aria-hidden="true"></span>
     <label>Speed <input id="wpm" type="range" min="5" max="30" value="12"> <span id="wpmOut">12</span> words/min</label>
+    <label>Pitch <input id="pitch" type="range" min="400" max="900" value="620"></label>
     <label><input id="sound" type="checkbox" checked> Sound</label>
   </div>
 
-  <div class="gwrap">
+<div class="main">
+  <div class="left">
+  <div class="gwrap" id="device">
     <h2>Try the Morse tree</h2>
     <p class="hint">Start at the antenna. A dot goes toward E, a dash goes toward T. Each press lights one more step on the way to a letter.</p>
     <div class="gadget">
@@ -190,23 +268,26 @@ section.active{animation:enter .4s cubic-bezier(.2,.8,.2,1)}
         <div class="row3"><button class="gb sm" id="bDel">DEL</button><button class="gb sm" id="bClr">CLEAR</button><button class="gb sm" id="bEnt">ENTER</button></div>
         <div class="mlabel">MESSAGE</div>
         <div id="msg"></div>
-        <div class="row2"><button class="gb sm" id="bMode">MODE: FREE</button><button class="gb sm" id="bRep" hidden>HEAR AGAIN</button></div>
+        <div class="row2 flex"><button class="gb sm" id="bMode">MODE: FREE</button><button class="gb sm" id="bPlay">PLAY MESSAGE</button><button class="gb sm" id="bRep" hidden>HEAR AGAIN</button></div>
         <p class="keys">Keys: . and - enter symbols. A to Z show a letter&rsquo;s path. Enter adds the letter. Space adds a word gap. Backspace undoes. Esc turns the lights off. You can also click a letter or the antenna.</p>
       </div>
     </div>
   </div>
-
+  </div>
+  <div class="right card" id="learn">
   <h2 class="lh">Learn the letters</h2>
   <nav role="tablist" aria-label="Sections">
     <span id="ind"></span>
     <button role="tab" aria-selected="true" data-tab="chart">Chart</button>
     <button role="tab" aria-selected="false" data-tab="translate">Translator</button>
     <button role="tab" aria-selected="false" data-tab="practice">Practice</button>
+    <button role="tab" aria-selected="false" data-tab="key">Key</button>
   </nav>
 
   <section id="chart" class="active">
     <h2>Chart</h2>
     <p class="hint">A dot is short, a dash is three times longer. Tap any card to hear and see it.</p>
+    <div class="leg"><span><i style="background:var(--dot)"></i>Vowels</span><span><i style="background:var(--dash)"></i>Consonants</span><span><i style="background:var(--violet)"></i>Numbers</span><span><i style="background:var(--pink)"></i>Symbols</span></div>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -217,7 +298,9 @@ section.active{animation:enter .4s cubic-bezier(.2,.8,.2,1)}
     <textarea id="txt" placeholder="Type here, for example: SOS">SOS</textarea>
     <label class="lbl" for="mor">Morse</label>
     <textarea id="mor" class="code" placeholder="... --- ..."></textarea>
-    <p style="margin-top:14px"><button class="btn" id="playTxt">Play</button> <button class="btn alt" id="stopTxt">Stop</button></p>
+    <p style="margin:14px 0 0"><button class="btn" id="playTxt">Play</button> <button class="btn alt" id="stopTxt">Stop</button> <button class="btn alt" id="copyMor">Copy Morse</button></p>
+    <span class="lbl">Letter by letter</span>
+    <div id="tiles" aria-live="polite"></div>
   </section>
 
   <section id="practice">
@@ -242,7 +325,17 @@ section.active{animation:enter .4s cubic-bezier(.2,.8,.2,1)}
     </div>
   </section>
 
-  <div class="story">
+  <section id="key">
+    <h2>Straight key</h2>
+    <p class="hint">Hold the big button like a real telegraph key. A short tap is a dot, a longer hold is a dash. Pause to finish a letter.</p>
+    <button class="keybtn" id="keyBtn">HOLD ME</button>
+    <div class="keyout"><div id="keyLive"></div><div id="keyText" aria-live="polite"></div></div>
+    <button class="btn alt" id="keyClr">Clear</button>
+  </section>
+  </div>
+  </div>
+
+  <div class="story" id="story">
     <h2 class="lh">Where Morse code comes from</h2>
     <p class="hint">It began as a way to send words down a wire, long before phones.</p>
     <ol class="tl">
@@ -297,7 +390,7 @@ function tone(on){
   if(ctx.state === 'suspended') ctx.resume();
   if(on){
     tone.o = ctx.createOscillator(); tone.g = ctx.createGain();
-    tone.o.frequency.value = 620; tone.g.gain.value = 0.18;
+    tone.o.frequency.value = Number($('pitch').value); tone.g.gain.value = 0.18;
     tone.o.connect(tone.g); tone.g.connect(ctx.destination); tone.o.start();
   } else if(tone.o){
     tone.o.stop(); tone.o = null;
@@ -345,8 +438,8 @@ for(const ch of Object.keys(MORSE)){
 /* ---------- translator ---------- */
 $('txt').addEventListener('input', () => { $('mor').value = textToMorse($('txt').value); });
 $('mor').addEventListener('input', () => { $('txt').value = morseToText($('mor').value); });
-$('playTxt').addEventListener('click', () => play($('mor').value));
-$('stopTxt').addEventListener('click', stop);
+$('playTxt').addEventListener('click', () => playTiles());
+$('stopTxt').addEventListener('click', () => { tRun++; stop(); });
 $('mor').value = textToMorse($('txt').value);
 
 /* ---------- practice ---------- */
@@ -386,7 +479,7 @@ $('answer').addEventListener('input', () => {
   setTimeout(nextQuestion, guess === cur ? 700 : 1800);
 });
 
-/* ---------- Morse tree device imported from hussain (little asshole)---------- */
+/* ---------- Morse tree device ---------- */
 // code: [x, y, labelDx, labelDy]
 const NODES = {
  '-':[260,210,0,-34],'--':[175,210,0,-34],'---':[95,210,0,-34],
@@ -541,6 +634,84 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches) (async () => {
     lampSet(true); await sleep(u); lampSet(false); await sleep(u);
   }
 })();
+/* ---------- top bar, theme, extras ---------- */
+const rootEl = document.documentElement;
+function setTheme(t){ rootEl.dataset.theme = t; $('theme').textContent = t === 'dark' ? '\u2600' : '\u263E'; try{ localStorage.setItem('theme', t); }catch(e){} }
+setTheme(rootEl.dataset.theme || 'light');
+$('theme').addEventListener('click', () => setTheme(rootEl.dataset.theme === 'dark' ? 'light' : 'dark'));
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+  const g = b.dataset.go; let target;
+  if(g === 'device') target = $('device');
+  else if(g === 'story') target = $('story');
+  else { document.querySelector('nav [data-tab="' + g + '"]').click(); target = $('learn'); }
+  target.scrollIntoView({behavior:'smooth', block:'start'});
+}));
+document.querySelectorAll('.cell').forEach(c => {
+  const ch = c.querySelector('b').textContent;
+  c.dataset.g = 'AEIOU'.includes(ch) ? 'v' : /[A-Z]/.test(ch) ? 'c' : /\d/.test(ch) ? 'n' : 'p';
+});
+{ const g = $('grid'); [...g.children].sort((x,y) => (x.dataset.g==='n'?1:x.dataset.g==='p'?2:0) - (y.dataset.g==='n'?1:y.dataset.g==='p'?2:0)).forEach(c => g.appendChild(c)); }
+(function(){
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(Date.now()/864e5) % 26];
+  $('lodL').textContent = L; $('lodP').appendChild(pattern(MORSE[L]));
+  $('lodPlay').addEventListener('click', () => play(MORSE[L]));
+})();
+$('bPlay').addEventListener('click', () => { if(msg.trim()) play(textToMorse(msg)); });
+
+/* ---------- translator: letter tiles ---------- */
+let tRun = 0;
+function renderTiles(){
+  const box = $('tiles'); box.textContent = '';
+  $('mor').value.trim().split(/\s*\/\s*/).forEach((w, wi) => {
+    if(wi > 0){ const sp = document.createElement('div'); sp.className = 'sep'; sp.dataset.c = '/'; box.appendChild(sp); }
+    w.split(/\s+/).filter(Boolean).forEach(code => {
+      const t = document.createElement('div'); t.className = 'tile'; t.dataset.c = code;
+      const b = document.createElement('b'); b.textContent = REVERSE[code] || '?';
+      t.append(b, pattern(code.replace(/[^.-]/g,''))); box.appendChild(t);
+    });
+  });
+}
+$('txt').addEventListener('input', renderTiles);
+$('mor').addEventListener('input', renderTiles);
+renderTiles();
+async function playTiles(){
+  const me = ++tRun; stop();
+  const tiles = [...document.querySelectorAll('#tiles [data-c]')];
+  for(const t of tiles){
+    if(me !== tRun) break;
+    if(t.dataset.c === '/'){ await sleep(4 * unit()); continue; }
+    t.classList.add('on'); await play(t.dataset.c); t.classList.remove('on');
+    if(me !== tRun) break; await sleep(2 * unit());
+  }
+  tiles.forEach(t => t.classList.remove('on'));
+}
+$('copyMor').addEventListener('click', async () => {
+  try{ await navigator.clipboard.writeText($('mor').value); $('copyMor').textContent = 'Copied'; }
+  catch(e){ $('copyMor').textContent = 'Press Ctrl+C in the box'; }
+  setTimeout(() => $('copyMor').textContent = 'Copy Morse', 1400);
+});
+
+/* ---------- straight key ---------- */
+let kDown = 0, kSyms = '', kText = '', kT1 = null, kT2 = null;
+const kb = $('keyBtn');
+function kShow(){
+  const l = $('keyLive'); l.textContent = '';
+  if(kSyms){ l.appendChild(pattern(kSyms)); l.append(' ' + (REVERSE[kSyms] || '?')); }
+  $('keyText').textContent = kText;
+}
+function kStart(){ if(kDown) return; kDown = performance.now(); clearTimeout(kT1); clearTimeout(kT2); tone(true); kb.classList.add('down'); }
+function kEnd(){
+  if(!kDown) return;
+  const d = performance.now() - kDown; kDown = 0; tone(false); kb.classList.remove('down');
+  const u = unit(); kSyms += d < 2 * u ? '.' : '-'; kShow();
+  kT1 = setTimeout(() => { kText += REVERSE[kSyms] || '?'; kSyms = ''; kShow();
+    kT2 = setTimeout(() => { kText += ' '; kShow(); }, 6 * u); }, 5 * u);
+}
+kb.addEventListener('pointerdown', e => { e.preventDefault(); kStart(); });
+['pointerup','pointerleave','pointercancel'].forEach(ev => kb.addEventListener(ev, kEnd));
+kb.addEventListener('keydown', e => { if((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); kStart(); } });
+kb.addEventListener('keyup', e => { if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); kEnd(); } });
+$('keyClr').addEventListener('click', () => { kSyms = ''; kText = ''; clearTimeout(kT1); clearTimeout(kT2); kShow(); });
 </script>
 </body>
 </html>
